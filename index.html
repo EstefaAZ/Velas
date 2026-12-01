@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Velas de deseos</title>
-<meta name="app-version" content="2026-11-25-paquete-6">
+<meta name="app-version" content="2026-12-01-numero-fecha">
 <meta name="theme-color" content="#f6f3ee">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css">
 <style>
@@ -525,7 +525,15 @@
 
 
   // Recibe datos del servidor y vuelve a aplicar encima los toques que todavía no se han enviado
+  // "1 de 2" a veces llega como fecha si Sheets lo convirtió (ej. "Thu Jan 01 2026…" = 1 de 1)
+  function arreglarNumero(v) {
+    const t = String(v || '').trim();
+    if (/^\d+ de \d+$/.test(t)) return t;
+    const d = new Date(t);
+    return isNaN(d) ? t : d.getDate() + ' de ' + (d.getMonth() + 1);
+  }
   function recibir(data) {
+    (data.paquetes || []).forEach(p => p.numero = arreglarNumero(p.numero));
     D = data;
     Object.values(pendientes).forEach(p => aplicarLocal(p.deseo, p.color, p.delta));
     pintar(D);
